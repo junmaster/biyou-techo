@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>美容手帳 試作</title>
-<meta name="claude:search" content="美容医療の施術記録を患者さんが持ち歩くための手帳アプリの試作。受診時に見せるカード、施術の年表、肌診断の推移、次回の目安、記録の追加をスマホ画面で試せる。セピアと白を基調に明朝体と細い線で組み、鮮やかな水色を差し色にした、お薬手帳の美容版のような画面。">
+<meta name="claude:search" content="美容医療の施術記録を患者さんが持ち歩くための手帳アプリの試作。受診時に見せるカード、施術の年表、肌診断の推移、次回の目安、記録の追加、スマホのカメラで顔を正面・左右・上下の5方向から撮る撮影をスマホ画面で試せる。セピアと白を基調に明朝体と細い線で組み、鮮やかな水色を差し色にした、お薬手帳の美容版のような画面。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500;600&family=Jost:wght@300;400&display=swap" rel="stylesheet">
 <style>
@@ -55,7 +55,7 @@ nav button[aria-current=true]{color:var(--ink);box-shadow:inset 0 3px var(--sig)
 .tl details summary::-webkit-details-marker{display:none}
 dl{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:4px 10px;margin:10px 0 0;font-size:14px}
 dt{color:var(--sub)}dd{margin:0}
-.add{position:absolute;right:24px;bottom:80px;border:0;background:var(--sig);color:var(--sigk);font-weight:400;padding:14px 20px;font:400 11px/1 var(--en);letter-spacing:.2em;box-shadow:0 8px 24px #0003}
+.add{position:absolute;right:24px;bottom:80px;border:0;background:var(--ink);color:var(--card);padding:14px 20px;font:400 11px/1 var(--en);letter-spacing:.2em;box-shadow:0 8px 24px #0003}
 .bar{height:2px;background:var(--line);margin-top:8px}
 .bar{height:4px}.bar i{display:block;height:100%;background:var(--sig)}
 svg text{fill:var(--sub);font:300 10px var(--en);letter-spacing:.1em}
@@ -63,7 +63,7 @@ svg text{fill:var(--sub);font:300 10px var(--en);letter-spacing:.1em}
 .sheet{position:fixed;inset:0;background:#1e1c1a99;display:none;align-items:flex-end;justify-content:center;z-index:9}
 .sheet.on{display:flex}
 .sheet>div{background:var(--card);width:100%;max-width:430px;padding:28px 24px;max-height:90vh;overflow:auto}
-.btn{display:block;width:100%;border:1px solid var(--sig);padding:14px;margin-top:10px;min-height:48px;font:500 14px/1.4 "Noto Serif JP",serif;letter-spacing:.1em;background:var(--sig);color:var(--sigk)}
+.btn{display:block;width:100%;border:1px solid var(--ink);padding:14px;margin-top:10px;min-height:48px;font:400 14px/1.4 "Noto Serif JP",serif;letter-spacing:.1em;background:var(--ink);color:var(--card)}
 .btn.sec{border-color:var(--ink)}
 .btn.sec{background:none;color:var(--ink)}
 input,select,textarea{border-radius:0;border-width:0 0 1px;padding:10px 2px;background:none}
@@ -71,6 +71,20 @@ label{display:block;font-size:12px;color:var(--sub);margin-top:16px}
 .qr{display:grid;place-items:center;padding:16px}
 .toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:var(--sepia);color:#f6efe6;border-left:3px solid var(--sig);padding:10px 18px;font-size:13px;opacity:0;transition:opacity .3s;z-index:10}
 .toast.on{opacity:1}
+.scan{position:fixed;inset:0;background:#0d0a08;color:#f6efe6;z-index:20;display:none;flex-direction:column;overflow:hidden}
+.scan.on{display:flex}
+.scan video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.oval{position:absolute;left:50%;top:45%;width:min(66vw,300px);aspect-ratio:3/4;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #f6efe699;box-shadow:0 0 0 200vmax #0d0a08a8;transition:border-color .2s}
+.oval.hit{border-color:var(--sig);border-width:3px}
+.scan .top{position:relative;padding:22px 24px 12px}
+.scan .msg{font-size:22px;font-weight:500;margin-top:16px;line-height:1.5}
+.scan .sub{font-size:13px;color:#d9cfc4;min-height:2em}
+.scan .bot{position:relative;margin-top:auto;padding:16px 24px 28px}
+.steps{display:flex;gap:6px;margin-bottom:10px}.steps i{flex:1;height:3px;background:#f6efe640}.steps i.done{background:var(--sig)}.steps i.now{background:#f6efe6}
+.scan .bar{background:#f6efe630}
+.shots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px}.shots img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
+.scan .btn{background:#f6efe6;color:#2b211b;border-color:#f6efe6}.scan .btn.sec{background:none;color:#f6efe6}
+.mini{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:10px}.mini img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
 </style>
 <div class="phone">
 <header>
@@ -91,6 +105,12 @@ label{display:block;font-size:12px;color:var(--sub);margin-top:16px}
 
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div id="shBody"></div></div>
 <div class="toast" id="toast"></div>
+<div class="scan" id="scan" role="dialog" aria-modal="true" aria-label="肌の撮影">
+<video id="vid" playsinline muted></video>
+<div class="oval" id="oval"></div>
+<div class="top"><div class="lbl"><span>Skin</span><span>Scan</span><span>5 Angles</span></div><div class="msg" id="smsg">準備しています</div><div class="sub" id="ssub"></div></div>
+<div class="bot"><div class="steps" id="ssteps"></div><div class="bar"><i id="shold" style="width:0"></i></div><div id="sres"></div><button class="btn sec" id="scanClose">閉じる</button></div>
+</div>
 
 <script>
 {
@@ -116,6 +136,10 @@ const H=(ja,en)=>`<h2>${ja}</h2><div class="lbl sec">${en.split(' ').map(w=>`<sp
 let st={v:'card',f:'すべて'};
 try{const s=JSON.parse(localStorage.getItem('techo')||'null');if(s&&s.recs)recs=s.recs}catch(e){}
 const save=()=>{try{localStorage.setItem('techo',JSON.stringify({recs}))}catch(e){}};
+let scans=[];try{scans=JSON.parse(localStorage.getItem('techo_scans')||'[]')||[]}catch(e){}
+const saveScans=()=>{try{localStorage.setItem('techo_scans',JSON.stringify(scans))}catch(e){toast('この端末には保存できませんでした')}};
+const today=()=>{const t=new Date();return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`};
+const PUB='https://junmaster.github.io/biyou-techo/';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=d=>{const [y,m,dd]=d.split('-');return `${y}年${+m}月${+dd}日`};
 const badge=r=>r.src==='clinic'?'<span class="badge ok">✓ クリニック記入</span>':'<span class="badge self">自分で記入</span>';
@@ -139,17 +163,21 @@ function card(){
 
 function tl(){
  const cats=['すべて','注入','光治療','ピーリング','内服','肌診断'];
- const items=[...recs.map(r=>({...r,k:'rec'})),...skin.map(s=>({d:s.d,k:'skin',cat:'肌診断'}))]
+ const items=[...recs.map(r=>({...r,k:'rec'})),...skin.map(s=>({d:s.d,k:'skin',cat:'肌診断'})),...scans.map(s=>({...s,k:'scan',cat:'肌診断'}))]
   .filter(x=>st.f==='すべて'||x.cat===st.f).sort((a,b)=>b.d.localeCompare(a.d));
  return `<div class="chips">${cats.map(c=>`<button data-f="${c}" aria-pressed="${st.f===c}">${c}</button>`).join('')}</div>
- <div class="tl">${items.map(x=>x.k==='skin'?`<div class="box skin"><div class="row"><b>肌診断</b><span class="badge ok">✓ クリニック記入</span></div><div class="k">${fmt(x.d)}・3方向スキャン</div></div>`:`
+ <div class="tl">${items.map(x=>x.k==='scan'?`<div class="box skin"><details><summary><div class="row"><b>肌の撮影（5方向）</b><span class="badge self">自分で撮影</span></div><div class="k">${fmt(x.d)}・スマホで撮影</div></summary><div class="mini">${x.shots.map(s=>`<img src="${s}" alt="">`).join('')}</div></details></div>`:x.k==='skin'?`<div class="box skin"><div class="row"><b>肌診断</b><span class="badge ok">✓ クリニック記入</span></div><div class="k">${fmt(x.d)}・3方向スキャン</div></div>`:`
  <div class="box"><details><summary><div class="row"><b>${esc(x.menu)}</b>${badge(x)}</div><div class="k">${fmt(x.d)}・${esc(x.clinic||CL)}</div></summary>
  <dl>${[['担当',x.dr],['製剤',x.prod],['機器',x.dev],['設定',x.set],['量',x.dose],['部位',x.area],['副反応',x.adv],['次回の目安',x.next],['メモ',x.memo],['満足度',x.sat?'★'.repeat(x.sat)+'☆'.repeat(5-x.sat):'']].filter(p=>p[1]).map(p=>`<dt>${p[0]}</dt><dd>${esc(p[1])}</dd>`).join('')}</dl></details></div>`).join('')}</div>`;
 }
 
 function skinV(){
- const a=skin[0],b=skin[skin.length-1];
- return `<div class="box hl"><div class="k">最新 ${fmt(b.d)} と 初回 ${fmt(a.d)} の比較</div>
+ const a=skin[0],b=skin[skin.length-1];const ls=scans[scans.length-1];
+ return `<div class="box"><b>肌を撮る</b><p class="note" style="margin:4px 0 0">スマホのカメラで、正面・左右・上下の5方向から撮ります。銀行の本人確認のように、画面の案内に合わせて顔の向きを変えるだけで自動で撮れます。写真はこのスマホの中だけに保存されます。</p>
+ <button class="btn" id="scanBtn">5方向から撮る</button>
+ ${location.hostname.endsWith('github.io')?'':`<p class="note">この画面ではカメラが使えません。スマホで <a href="${PUB}">${PUB}</a> を開いてください。</p>`}
+ ${ls?`<div class="k" style="margin-top:12px">前回の撮影 ${fmt(ls.d)}</div><div class="mini">${ls.shots.map(s=>`<img src="${s}" alt="">`).join('')}</div>`:''}</div>
+ ${H('肌診断の点数','Skin Score')}<div class="box hl"><div class="k">最新 ${fmt(b.d)} と 初回 ${fmt(a.d)} の比較</div>
  ${Object.keys(b.s).map(k=>{const dlt=b.s[k]-a.s[k];const good=k==='ハリ'?dlt>0:dlt<0;return `<div style="margin-top:10px"><div class="row"><b>${k}</b><span>${b.s[k]} <span class="k">(${dlt>0?'+':''}${dlt})</span></span></div><div class="bar"><i style="width:${b.s[k]}%;${good?'':'opacity:.5'}"></i></div></div>`}).join('')}</div>
  ${H('推移と施術','Trend And Treatment')}
  <div class="box"><svg id="chart" width="100%" height="200" role="img" aria-label="肌の項目の推移"></svg>
@@ -217,11 +245,91 @@ function manual(){sheet(`<h2 id="shT" style="margin-top:0">自分で記入</h2>
  <label for="m_s">満足度</label><select id="m_s">${[5,4,3,2,1].map(n=>`<option value="${n}">${'★'.repeat(n)}</option>`).join('')}</select>
  <button class="btn" type="submit">保存する</button><button class="btn sec" type="button" id="cancel">やめる</button></form>`)}
 
+/* ---- 5方向の顔の撮影 ---- */
+const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+const MODEL='https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+const STEPS=[
+ {t:'正面を向いてください',s:'枠の中に顔を合わせます'},
+ {t:'ゆっくり左を向いてください',s:'頬と顔の横側を撮ります'},
+ {t:'次は反対側を向いてください',s:'反対側の頬を撮ります'},
+ {t:'少し上を向いてください',s:'あご下とフェイスラインを撮ります'},
+ {t:'少し下を向いてください',s:'おでこと目元を撮ります'}];
+let fl=null,stream=null,raf=0,phase=0,base=null,sgnY=0,sgnP=0,holdT=0,shots=[],busy=false;
+const say=(t,s)=>{$('smsg').textContent=t;$('ssub').textContent=s||''};
+const steps=()=>{$('ssteps').innerHTML=STEPS.map((_,i)=>`<i class="${i<phase?'done':i===phase?'now':''}"></i>`).join('')};
+function stopCam(){cancelAnimationFrame(raf);if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+function closeScan(){stopCam();$('scan').classList.remove('on')}
+async function loadModel(){
+ const m=await import(MP+'/vision_bundle.mjs');
+ const fs=await m.FilesetResolver.forVisionTasks(MP+'/wasm');
+ const opt=d=>({baseOptions:{modelAssetPath:MODEL,delegate:d},runningMode:'VIDEO',numFaces:1});
+ try{return await m.FaceLandmarker.createFromOptions(fs,opt('GPU'))}catch(e){return await m.FaceLandmarker.createFromOptions(fs,opt('CPU'))}
+}
+async function startScan(){
+ if(busy)return;busy=true;
+ phase=0;base=null;sgnY=0;sgnP=0;shots=[];holdT=0;
+ $('sres').innerHTML='';$('shold').style.width='0';$('scanClose').textContent='やめる';steps();$('scan').classList.add('on');
+ say('準備しています','カメラと顔の検出を準備します。映像は外に送らず、このスマホの中だけで処理します');
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error('cam');
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:720},height:{ideal:960}},audio:false});
+ }catch(e){busy=false;say('カメラを使えませんでした',location.hostname.endsWith('github.io')?'ブラウザの設定で、このページのカメラの利用を許可してください':'この画面ではカメラが使えません。スマホで '+PUB+' を開いてください');return}
+ const v=$('vid');v.srcObject=stream;try{await v.play()}catch(e){}
+ try{if(!fl)fl=await loadModel()}catch(e){busy=false;stopCam();say('顔の検出の準備に失敗しました','通信できる場所で、もう一度お試しください');return}
+ busy=false;say(STEPS[0].t,STEPS[0].s);loop();
+}
+function loop(){
+ if(!stream)return;const v=$('vid');let r=null;
+ if(v.readyState>=2){try{r=fl.detectForVideo(v,performance.now())}catch(e){}}
+ const lm=r?.faceLandmarks?.[0];
+ if(lm)check(lm,v);else{hold(false);if(v.readyState>=2)$('ssub').textContent='顔が見つかりません。明るい場所で、枠の中に顔を入れてください'}
+ raf=requestAnimationFrame(loop);
+}
+function pose(lm){const L=lm[234],R=lm[454],N=lm[1],T=lm[10],C=lm[152];
+ return{y:(N.x-L.x)/((R.x-L.x)||1e-6)-.5,p:(N.y-T.y)/((C.y-T.y)||1e-6),w:Math.hypot(R.x-L.x,R.y-L.y),cx:(L.x+R.x)/2,cy:(T.y+C.y)/2}}
+function check(lm,v){
+ const q=pose(lm);let ok=false,hint='';
+ if(q.w<.26)hint='もう少しスマホに近づいてください';
+ else if(phase===0){ok=Math.abs(q.y)<.07&&Math.abs(q.cx-.5)<.16&&Math.abs(q.cy-.47)<.2;hint=ok?'そのまま動かないでください':'顔をまっすぐ正面に向け、枠の中央に合わせてください'}
+ else{const dy=q.y-base.y,dp=q.p-base.p;
+  if(phase===1){ok=Math.abs(dy)>.14;if(ok)sgnY=Math.sign(dy)}
+  else if(phase===2)ok=sgnY*dy<-.14;
+  else if(phase===3){ok=Math.abs(dp)>.05;if(ok)sgnP=Math.sign(dp)}
+  else if(phase===4)ok=sgnP*dp<-.05;
+  hint=ok?'そのまま止めてください':STEPS[phase].s}
+ $('ssub').textContent=hint;
+ hold(ok,()=>{if(phase===0)base=q;snap(lm,v);next()});
+}
+function hold(ok,done){
+ if(!ok){holdT=0;$('shold').style.width='0';$('oval').classList.remove('hit');return}
+ if(!holdT)holdT=performance.now();const t=(performance.now()-holdT)/700;
+ $('shold').style.width=Math.min(100,t*100)+'%';$('oval').classList.add('hit');
+ if(t>=1){holdT=0;$('shold').style.width='0';done()}
+}
+function snap(lm,v){
+ const W=v.videoWidth,H=v.videoHeight;let x0=1,y0=1,x1=0,y1=0;
+ lm.forEach(p=>{x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y)});
+ const m=.22,bw=(x1-x0)*W,bh=(y1-y0)*H,sx=Math.max(0,x0*W-bw*m),sy=Math.max(0,y0*H-bh*m),sw=Math.min(W-sx,bw*(1+2*m)),sh=Math.min(H-sy,bh*(1+2*m));
+ const c=document.createElement('canvas');c.width=240;c.height=Math.round(240*sh/sw);
+ const g=c.getContext('2d');g.translate(c.width,0);g.scale(-1,1);g.drawImage(v,sx,sy,sw,sh,0,0,c.width,c.height);
+ shots.push(c.toDataURL('image/jpeg',.72));
+}
+function next(){
+ phase++;steps();try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
+ if(phase<STEPS.length){say(STEPS[phase].t,STEPS[phase].s);return}
+ stopCam();$('oval').classList.remove('hit');$('scanClose').textContent='保存しないで閉じる';
+ say('5方向の撮影ができました','写真はこのスマホの中だけに保存されます。点数の解析は今後つくります');
+ $('sres').innerHTML=`<div class="shots">${shots.map(s=>`<img src="${s}" alt="">`).join('')}</div><button class="btn" id="scanSave">記録に追加する</button><button class="btn sec" id="scanAgain">撮り直す</button>`;
+}
+
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.v){st.v=b.dataset.v;render()}
  else if(b.dataset.f){st.f=b.dataset.f;render()}
  else if(b.id==='addBtn')addMenu();
+ else if(b.id==='scanBtn'||b.id==='scanAgain'){stopCam();startScan()}
+ else if(b.id==='scanClose')closeScan();
+ else if(b.id==='scanSave'){scans.push({id:Date.now(),d:today(),shots});saveScans();closeScan();st.v='skin';render();toast('肌の撮影を記録しました')}
  else if(b.id==='cancel')close();
  else if(b.id==='manual')manual();
  else if(b.id==='scan'){recs.push({id:Date.now(),d:'2026-12-18',src:'clinic',cat:'光治療',menu:'光治療（IPL）顔全体',dr:'見本 医師',dev:'IPL機（見本）',set:'標準設定・2パス',area:'顔全体',adv:'なし',next:'3〜4週間後'});save();close();st.v='tl';st.f='すべて';render();toast('クリニックの記録を追加しました')}
@@ -233,7 +341,7 @@ document.addEventListener('submit',e=>{
  save();close();st.v='tl';st.f='すべて';render();toast('記録を保存しました');
 });
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')close()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){close();closeScan()}});
 new ResizeObserver(drawChart).observe(document.body);
 render();
 }
